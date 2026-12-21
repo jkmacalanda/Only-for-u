@@ -219,7 +219,8 @@ var saveBtn=document.getElementById('save'),clearBtn=document.getElementById('cl
 var current=null,currentBall=null,balls=[],toastTimer=null;
 
 function unlockTime(i){return Date.parse(YEAR+'-12-'+(START_DAY+i)+'T14:00:00+08:00');}
-function isOpen(i){return preview||Date.now()>=unlockTime(i);}
+var onlyDay=(location.search.match(/[?&]open=(\d+)/)||[])[1]; /* ?open=28 opens only the Dec 28 ball */
+function isOpen(i){return preview||Date.now()>=unlockTime(i)||String(START_DAY+i)===onlyDay;}
 function whenText(i){
   var t=unlockTime(i);
   var label=new Date(t).toLocaleString('en-US',{timeZone:'Asia/Manila',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).replace(',',' at');
