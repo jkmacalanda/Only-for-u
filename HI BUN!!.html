@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Only for u</title>
+<meta name="claude:search" content="A purple Christmas love-letter page. A minimal Christmas tree has ornament balls; tapping a ball opens an envelope where you write and save a love letter. Decorated with simple white lilies. Like an advent calendar or a digital love-letter keepsake.">
+<style>
+
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg1:#2a1050;--bg2:#5b2a99;--ink:#f6eefc;--gold:#ffd98a;--rose:#ff9ec7}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Georgia,'Times New Roman',serif;background:radial-gradient(ellipse at top,var(--bg2),var(--bg1) 70%) fixed;text-align:center;overflow-x:hidden}
+.logo{display:block;width:150px;height:84px;margin:0 auto 8px;filter:drop-shadow(0 0 10px rgba(255,255,255,.45))}
+header{padding:28px 16px 4px}
+h1{font-weight:400;font-style:italic;font-size:clamp(1.8rem,6vw,3rem);margin:0;letter-spacing:.5px}
+header p{margin:8px 0 0;opacity:.8;font-size:1rem}
+
+.lily{position:fixed;width:90px;height:90px;opacity:.35;pointer-events:none}
+.l1{top:70px;left:4%}.l2{top:30%;right:3%;width:70px;height:70px}.l3{bottom:6%;left:6%;width:110px;height:110px}.l4{bottom:12%;right:6%}
+.tree{position:relative;width:min(420px,92vw);aspect-ratio:3/4;margin:18px auto 0}
+.tree svg{width:100%;height:100%;display:block}
+.ball{position:absolute;width:11%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;cursor:pointer;padding:0;box-shadow:inset -4px -4px 8px rgba(0,0,0,.25),0 0 12px rgba(255,255,255,.3);animation:sway 3s ease-in-out infinite;transition:transform .2s}
+.ball:hover,.ball:focus-visible{transform:translate(-50%,-50%) scale(1.2);outline:2px solid #fff}
+.ball::before{content:"";position:absolute;top:-22%;left:50%;width:30%;height:22%;transform:translateX(-50%);background:var(--gold);border-radius:2px}
+.ball.has::after{content:"\2665";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:clamp(.8rem,3vw,1.2rem)}
+
+@keyframes sway{50%{margin-top:3px}}
+
+.hint{margin:18px 0 40px;opacity:.75;font-style:italic}
+#modal{position:fixed;inset:0;background:rgba(20,5,40,.75);display:none;align-items:center;justify-content:center;padding:16px;z-index:5}
+#modal.open{display:flex}
+.env{position:relative;width:min(440px,100%);background:#f4e3f7;color:#3b1d5a;border-radius:10px;padding:26px 20px 20px;box-shadow:0 20px 50px rgba(0,0,0,.5);animation:rise .5s ease}
+.env::before{content:"";position:absolute;left:0;right:0;top:0;height:0;border-left:calc(min(440px,100vw - 32px)/2) solid transparent;border-right:calc(min(440px,100vw - 32px)/2) solid transparent;border-top:36px solid #d9b8e6;transform-origin:top;animation:flap .6s ease forwards;border-radius:10px 10px 0 0}
+
+@keyframes flap{from{transform:rotateX(0)}to{transform:rotateX(180deg);opacity:0}}
+@keyframes rise{from{transform:translateY(40px);opacity:0}}
+
+.env h2{margin:8px 0 2px;font-weight:400;font-style:italic}
+.env small{display:block;margin-bottom:10px;opacity:.7}
+
+textarea{width:100%;height:200px;border:1px solid #c9a3dc;border-radius:6px;padding:12px;font:1.05rem/1.5 Georgia,serif;background:#fffafe;color:#3b1d5a;resize:vertical}
+.row{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+button.b{border:0;border-radius:20px;padding:9px 20px;font:1rem Georgia,serif;cursor:pointer;background:#7b3fc4;color:#fff}
+button.b.alt{background:transparent;color:#7b3fc4;border:1px solid #7b3fc4}
+#msg{height:1.2em;font-size:.9rem;margin-top:8px;color:#7b3fc4}
+.fall{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.flake{position:absolute;top:-90px;will-change:transform;animation:fall linear infinite}
+.flake svg{display:block;width:100%;height:100%;animation:drift ease-in-out infinite alternate}
+@keyframes fall{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,calc(100vh + 180px),0)}}
+@keyframes drift{from{transform:translateX(-22px) rotate(-18deg)}to{transform:translateX(22px) rotate(18deg)}}
+header,main{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){.flake,.flake svg{animation:none}}
+
+.ball::after{content:attr(data-day);position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:700 clamp(.6rem,2.4vw,.85rem) Georgia,serif;text-shadow:0 1px 2px rgba(0,0,0,.45)}
+.ball.locked{filter:grayscale(.7) brightness(.75)}
+.ball.locked::after{content:"\1F512";font-size:clamp(.7rem,2.6vw,1rem);text-shadow:none}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);opacity:0;background:#f4e3f7;color:#3b1d5a;padding:10px 18px;border-radius:20px;z-index:6;transition:opacity .3s,transform .3s;max-width:90vw;pointer-events:none;font-size:.95rem;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:#2a1050;min-height:100vh;min-height:100dvh;-webkit-tap-highlight-color:transparent;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;background:radial-gradient(ellipse at top,var(--bg2),var(--bg1) 70%)}
+button{touch-action:manipulation;-webkit-appearance:none;appearance:none;font-family:inherit}
+#modal,.fall{top:0;right:0;bottom:0;left:0}
+#modal{overscroll-behavior:contain}
+.ball::after,.ball.has::after{top:0;right:0;bottom:0;left:0}
+.tree{width:min(440px,94vw)}
+.ball{width:12%}
+@media (hover:none){.ball:hover{transform:translate(-50%,-50%)}}
+@supports not (aspect-ratio:1/1){
+.tree{height:0;padding-bottom:133.333%}
+.tree svg{position:absolute;top:0;left:0}
+.ball{height:0;padding-bottom:12%}
+}
+.env{max-height:92vh;max-height:92dvh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.env::before{border:0;height:36px;background:#d9b8e6;-webkit-clip-path:polygon(0 0,100% 0,50% 100%);clip-path:polygon(0 0,100% 0,50% 100%)}
+.row{gap:0}.row>*{margin:4px}
+textarea{font-size:17px;line-height:1.6;-webkit-appearance:none;appearance:none;-webkit-user-select:text;user-select:text}
+html.modal-open,html.modal-open body{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.ball,.env{animation:none}.env::before{display:none}}
+</style>
+</head>
+<body>
+<div class="fall" id="fall" aria-hidden="true"></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="lily" viewBox="-50 -50 100 100">
+<g fill="#fff" stroke="#e9c9f5" stroke-width="1">
+<path id="p" d="M0 0C-12-18-8-40 0-48 8-40 12-18 0 0Z"/>
+<use href="#p" transform="rotate(60)"/><use href="#p" transform="rotate(120)"/><use href="#p" transform="rotate(180)"/><use href="#p" transform="rotate(240)"/><use href="#p" transform="rotate(300)"/></g>
+<g stroke="#ffd98a" stroke-width="1.5"><path d="M0 0L0-22M0 0L-16-16M0 0L16-16"/></g>
+<g fill="#ff9ec7"><circle cx="0" cy="-22" r="2.5"/><circle cx="-16" cy="-16" r="2.5"/><circle cx="16" cy="-16" r="2.5"/></g>
+</symbol></defs></svg>
+
+<svg class="lily l1"><use href="#lily"/></svg>
+<svg class="lily l2"><use href="#lily"/></svg>
+<svg class="lily l3"><use href="#lily"/></svg>
+<svg class="lily l4"><use href="#lily"/></svg>
+
+<header>
+<svg class="logo" viewBox="0 0 160 90" role="img" aria-label="Lilies logo">
+<use href="#lily" x="6" y="16" width="58" height="58"/>
+<use href="#lily" x="96" y="16" width="58" height="58"/>
+<use href="#lily" x="48" y="0" width="64" height="64"/>
+<text x="80" y="86" text-anchor="middle" fill="#ff9ec7" font-size="16">&#9829;</text>
+</svg>
+<h1>Hi Bun!!</h1>
+<p>Pindot lang ikaw diyan kahit anu</p>
+</header>
+
+<main>
+<div class="tree" id="tree">
+<svg viewBox="0 0 300 400" aria-hidden="true">
+<polygon points="150,20 215,140 85,140" fill="#1f7a55"/>
+<polygon points="150,90 245,230 55,230" fill="#26906a"/>
+<polygon points="150,170 275,330 25,330" fill="#2fa87c"/>
+<rect x="132" y="330" width="36" height="45" rx="3" fill="#8a5a3c"/>
+<polygon points="150,2 156,16 171,16 159,25 164,40 150,31 136,40 141,25 129,16 144,16" fill="#ffd98a"/>
+</svg>
+<button type="button" class="ball" data-i="0" data-day="21" style="left:50%;top:24%;background:radial-gradient(circle at 30% 30%,#fff8,#ff6b8b 50%);animation-delay:0.0s" aria-label="Letter for Dec 21"></button>
+<button type="button" class="ball" data-i="1" data-day="22" style="left:42%;top:38%;background:radial-gradient(circle at 30% 30%,#fff8,#ffd98a 50%);animation-delay:0.3s" aria-label="Letter for Dec 22"></button>
+<button type="button" class="ball" data-i="2" data-day="23" style="left:58%;top:40%;background:radial-gradient(circle at 30% 30%,#fff8,#8fd3ff 50%);animation-delay:0.6s" aria-label="Letter for Dec 23"></button>
+<button type="button" class="ball" data-i="3" data-day="24" style="left:34%;top:56%;background:radial-gradient(circle at 30% 30%,#fff8,#ff9ec7 50%);animation-delay:0.9s" aria-label="Letter for Dec 24"></button>
+<button type="button" class="ball" data-i="4" data-day="25" style="left:50%;top:54%;background:radial-gradient(circle at 30% 30%,#fff8,#c9a3ff 50%);animation-delay:1.2s" aria-label="Letter for Dec 25"></button>
+<button type="button" class="ball" data-i="5" data-day="26" style="left:66%;top:56%;background:radial-gradient(circle at 30% 30%,#fff8,#ffb36b 50%);animation-delay:1.5s" aria-label="Letter for Dec 26"></button>
+<button type="button" class="ball" data-i="6" data-day="27" style="left:24%;top:76%;background:radial-gradient(circle at 30% 30%,#fff8,#7fe0b0 50%);animation-delay:1.8s" aria-label="Letter for Dec 27"></button>
+<button type="button" class="ball" data-i="7" data-day="28" style="left:37%;top:76%;background:radial-gradient(circle at 30% 30%,#fff8,#ff6b8b 50%);animation-delay:2.1s" aria-label="Letter for Dec 28"></button>
+<button type="button" class="ball" data-i="8" data-day="29" style="left:50%;top:76%;background:radial-gradient(circle at 30% 30%,#fff8,#8fd3ff 50%);animation-delay:2.4s" aria-label="Letter for Dec 29"></button>
+<button type="button" class="ball" data-i="9" data-day="30" style="left:63%;top:76%;background:radial-gradient(circle at 30% 30%,#fff8,#c9a3ff 50%);animation-delay:2.7s" aria-label="Letter for Dec 30"></button>
+<button type="button" class="ball" data-i="10" data-day="31" style="left:76%;top:76%;background:radial-gradient(circle at 30% 30%,#fff8,#ffd98a 50%);animation-delay:3.0s" aria-label="Letter for Dec 31"></button>
+</div>
+<noscript><p style="position:relative;z-index:1;margin:8px 16px">please open this page in safari or chrome, not in a preview, so the balls work.</p></noscript>
+<p class="hint">I hope na mag enjoy ikaw on every letter inside the ball, bun :3</p>
+</main>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<div id="modal" role="dialog" aria-modal="true" aria-label="Love letter">
+<div class="env">
+<h2>My dearest,</h2>
+<small id="lbl"></small>
+<textarea id="txt" placeholder="Write your love letter here..."></textarea>
+<div class="row">
+<button class="b" id="save">Seal with love</button>
+<button class="b alt" id="clear">Clear</button>
+<button class="b alt" id="close">Close</button>
+</div>
+<div id="msg"></div>
+</div>
+</div>
+
+<script>
+(function(){
+/* ---------- SETTINGS ---------- */
+var YEAR=2026;        /* year of the countdown */
+var START_DAY=21;     /* first day, December 21 */
+/* Every letter opens at 2:00 PM Philippine time (UTC+8) on its day. Dec 21 to Dec 31 = 11 days = 11 balls. */
+
+var LETTERS=[
+`hi bun!! hahahaha. i know you might be wondering why i suddenly started calling you that, so i thought it would be cute to finally tell you where it came from. around two months ago, i caught myself looking at you, and you know how much i love playing games, right? well, there was this one time when i was playing a game and came across this little white bunny. i don't know how to explain it, but the moment i saw it, you immediately came to mind. there's just something about that little bunny that reminded me of you. it was so adorable, so soft-looking, and so cute that i couldn't help but associate it with you. and i know this might sound a little silly or crazy, but i genuinely thought, "wait, this actually looks like her." hehehe.
+
+ever since then, the name just somehow stuck with me. i guess it's my own little way of calling you something special, something that reminds me of how i see you. it's funny how the smallest and most random things can make me think of someone, and somehow, you became that person for me. now, whenever i see a little white bunny, i feel like i'm automatically reminded of you. isn't that adorable? hahahaha.
+
+and honestly, bun, i hope you don't mind me calling you that because i think it suits you so much. it's a little nickname that came from a random moment, but it has become something i genuinely love calling you. maybe someday, when i get the chance to see you in person, i can finally tell you why i chose that nickname while looking at you and smiling. until then, i'll just keep calling you my bun. you're probably the cutest little bunny my eyes have ever found. mwaaaaps!! <3`, /* Dec 21 */
+`in this ball i want to be honest with you about my health, i know that if i bring this up in person it would be slightly awkward since di natin alam sasabihin parehas. but i hope and i wish na hindi ikaw ma turn off. cuz this hair that i am wearing is just a wig kumbaga ginagawa lang namin siyang pang patong sa real hair ko since manipis siya, i am diagnosed with alopecia simula bata hihihi. ayun lang namann gusto ko lang i-open sayo since gusto ko magpaka totoo.`, /* Dec 22 */
+`itong araw na to siguro yung isa sa pinakamasayang araw na naranasan ko. i never really thought someone could genuinely like me this way, if totoo man hahahaha. i honestly can't put into words how happy i am right now, especially when i got to read those words directly from you. i don't think you realize how much they mean to me and how big of a smile they put on my face. though, if i'm being honest, i'd love to hear you say those words to me in person someday. i feel like hearing them from you, face to face, would make this moment even more special. but for now, i'm just really grateful, and i hope you know how happy you've made me today.`, /* Dec 23 */
+`this christmas eve, there's only one wish i find myself making over and over again: that someday, we get to spend a beautiful night together. a night where the world feels a little quieter, time seems to slow down, and nothing else matters except the fact that we're right there beside each other. i want to cherish every second, every little moment, and every millisecond i get to spend with you, as if i could make time stand still just a little longer. i don't know when or how that moment will happen, but even until today, i still find myself praying that someday, this little wish of mine becomes a reality. maybe that would be the best christmas gift i could ever ask for. hehehe. <3`, /* Dec 24 */
+`hi again, my love! just so you know, i've been writing little messages on every ball here every day. i thought it would be nice to turn them into a small diary, a collection of little moments and reminders of how you make my world a little brighter each dayy. for this second day, i just want to say thank you. maybe it's still a little too early to say these things, but i genuinely appreciate how you choose to stay and make time for me every day. i appreciate the way you listen, the way you entertain my endless stories, and how your patience never seems to run out, even when i'm being extra makulit and madaldal hahahaha. it's the little things you do that make me feel appreciated in ways i can't always put into words. this christmas, i hope you know that you're one of the sweetest things that came into my life. and if these little messages ever make you smile, then i hope you know that writing them makes me just as happy. i may not have the grandest gifts to give you, but i'd love to leave you little pieces of my heart through these words, one day and one ball at a time. merry christmas, my love. thank you for making my days feel a little warmer and my world a little brighter. i hope i get to make yours feel the same way too. <3`, /* Dec 25 */
+`after christmas day, i just want you to know how happy i am that i got to spend this christmas season with you. we may not have been physically together to celebrate it side by side, but somehow, having you around made the whole season feel a little more special. even without getting to hold your hand, share a warm hug, or spend christmas eve together, i'm still grateful that i got to share little moments with you. i guess that's one of the things i love about having you in my life: even from a distance, you still manage to make special days feel even more meaningful. and if i could wish for something next christmas, it would be to finally celebrate it with you, right beside me, making memories that we won't just have to imagine anymore. <3`, /* Dec 26 */
+`hi bun!! btw there's something i want you to remember as we get closer to another semester. whether we end up being classmates again or not, i hope you know that i'll always be here, cheering you on and rooting for you in everything you do. of course, i'd be really happy if we got to share the same classrooms again, attend the same lectures, and spend another semester together. but even if we only get a few subjects together, or perhaps none at all, that wouldn't change how proud i'd always be of you.
+
+i want to be someone who celebrates your little victories, every exam you pass, every requirement you finish, and every challenge you overcome. even if i don't get to witness them firsthand, i'll always be happy hearing about your achievements. i don't need to be beside you to be proud of how far you've come.
+
+so whatever happens next semester, please keep doing your best, bun, but don't forget to give yourself time to rest and enjoy the journey, too. if we get to be classmates, then yayyy, another semester of seeing my favorite person around! hahahaha. but if not, i'll still be somewhere, clapping for you and wishing you nothing but the best. i hope you never forget that i'll always be one of your biggest supporters. <3`, /* Dec 27 */
+`hi bun! there's something i really want you to remember, just know that i'm always here for you, and i hope you never feel shy or hesitant about being vulnerable around me. you don't always have to be the happy, cheerful, and strong version of yourself whenever we're together. i want you to know that you can show me even the parts of yourself that you're not always comfortable sharing with others. when things get heavy, when you're tired, or when everything feels overwhelming, you don't have to pretend that everything is okay around me. i want you to feel safe enough to let your guard down, because i want to understand you beyond just your happiest moments.
+
+you can call me anytime, bun, especially when you're having a difficult day. whether you need someone to listen, someone to comfort you, or simply someone to keep you company, i'll gladly be there whenever i can. i won't hesitate to go out of my way just to make sure you're okay. and please, whenever i offer to pick you up or take you home, sana payagan mo ako hahahaha. it's one of my little ways of showing how much i care about you. i genuinely love the thought of making sure you get home safely while getting a few more moments to spend with you.
+
+i also want us to be comfortable being vulnerable with each other. just as i want you to feel safe sharing your worries with me, i want to be able to share mine with you, too. i don't want us to feel like we always have to be okay. i want us to be each other's comfort, someone we can run to without having to think twice.
+
+i may not always have the perfect words to make everything better, but i'll always do my best to make your difficult days a little lighter. so please remember, bun, you don't have to go through everything alone. i hope you find comfort in knowing that you have someone who's more than willing to listen, understand, and show up for you. i want to be someone you can always lean on, just as i hope i can lean on you, too. take care always, my bun. mwaaaaps. <3`, /* Dec 28 */
+`for this 29th day of december, i just want to remind you how incredibly proud i am of you, my love. i know how much effort, time, and dedication you put into everything you do, especially when it comes to your studies. i see how you give your best, how you push yourself to keep going, and how much of yourself you put into achieving the things you want. and even if you don't always notice it, i hope you know that all those little efforts deserve to be appreciated. i admire how determined you are and how you continue to show up for yourself, even on days when things might feel exhausting or overwhelming.
+
+but sweetheart, i hope you never forget that you deserve to rest, too. you don't always have to be productive, and you don't have to exhaust yourself just to prove how capable you are. please remember to take little breaks, eat properly, get enough sleep, and give yourself the same care and kindness that you give to everything else. your dreams and studies are important, but so is your well-being. i hope you never feel guilty for taking a moment to breathe.
+
+i want to be someone who reminds you that you're doing more than enough, especially on the days when you feel like you're falling behind. you don't have to have everything figured out right away, and you don't have to be perfect for me to be proud of you. i'll always be cheering for you, celebrating your little victories, and reminding you of how far you've come.
+
+as this year slowly comes to an end, i hope you give yourself credit for everything you've accomplished and everything you've overcome. i'm genuinely excited to see you grow and achieve all the things you've been working so hard for. just promise me that while you're busy building the future you dream of, you'll never forget to take care of the person who's working so hard to get there. that's you, my love. i'm so, so proud of you. keep going, but don't forget to rest. you deserve all the good things coming your way. mwaaaaps. <3`, /* Dec 29 */
+`as december 30 comes to an end, i just want to take a moment to tell you how happy i am that i got to spend the last few days of this year with you. knowing that i get to end this year with someone as special as you makes these final days feel a little more meaningful. we may not be physically together to share these moments, but that doesn't make me any less grateful for your presence in my life. even through our little conversations, random stories, and silly moments, you've managed to make my days brighter in ways you probably don't even realize. as we get closer to welcoming another year, i find myself wishing that the coming days bring us even closer, give us more opportunities to make memories, and allow us to experience the little things we've only talked about. and if there's one thing i'd love to carry with me into the new year, it's the happiness of having you around. hopefully, next year, we won't just be wishing to spend time together through our screens, but actually making those moments happen side by side. here's to the last few days of this year and to all the beautiful possibilities waiting for us. <3`, /* Dec 30 */
+`at this very last ball, i want to be completely honest and serious about how i feel about us. as we welcome another year, one thing i'm certain of is that i genuinely want us to work. i want to give this the time, effort, patience, and love it deserves, and i want you to know that i'm willing to do my part to make it happen.
+
+gusto kong dumaan tayo sa lahat ng proseso, no matter how long it takes. i want us to reach the point where we get to know each other's families when the time is right, and most especially, gusto kitang ligawan properly. i want to experience every step of getting to know you more, making you feel special, and showing you that my intentions are sincere. i don't want to rush what we have because i want us to build something that's genuine, something we can both be proud of someday.
+
+i see how genuine you are with me, and i hope you never doubt how genuine i am about you, too. i want to give you all the love, care, understanding, and happiness that i can possibly offer. i want to be someone who makes your days lighter, someone you can feel safe with, and someone who chooses you not just when everything is easy, but even when things require patience and understanding.
+
+and this year, i don't want to fill your heart with promises that are only beautiful to hear. instead, i want to let my actions speak for me. i want to show you, little by little, that i'm serious about you and that i'm willing to put in the effort to make us work. i know we still have so much to learn about each other, but i look forward to every little discovery, every laugh, every conversation, and every moment we'll get to share.
+
+if there's one thing i wish for this new year, it's that we get to look back someday and smile, knowing that we took a chance on each other and that all the little efforts were worth it.
+
+here's to us, to new beginnings, and hopefully, to a beautiful story that we'll get to write together. happy new year, my love! mwaaaaps. <3` /* Dec 31 */
+];
+/* ------------------------------ */
+
+var spots=[[50,24],[42,38],[58,40],[34,56],[50,54],[66,56],[24,76],[37,76],[50,76],[63,76],[76,76]];
+var colors=['#ff6b8b','#ffd98a','#8fd3ff','#ff9ec7','#c9a3ff','#ffb36b','#7fe0b0','#ff6b8b','#8fd3ff','#c9a3ff','#ffd98a'];
+var preview=/[?&]preview/.test(location.search); /* add ?preview to the link to unlock everything for testing */
+
+var letters={};
+try{letters=JSON.parse(localStorage.getItem('loveLetters')||'{}')||{};}catch(e){letters={};}
+function persist(){try{localStorage.setItem('loveLetters',JSON.stringify(letters));return true;}catch(e){return false;}}
+
+var tree=document.getElementById('tree'),modal=document.getElementById('modal'),txt=document.getElementById('txt'),lbl=document.getElementById('lbl'),msg=document.getElementById('msg'),toast=document.getElementById('toast');
+var saveBtn=document.getElementById('save'),clearBtn=document.getElementById('clear');
+var current=null,currentBall=null,balls=[],toastTimer=null;
+
+function unlockTime(i){return Date.parse(YEAR+'-12-'+(START_DAY+i)+'T14:00:00+08:00');}
+function isOpen(i){return preview||Date.now()>=unlockTime(i);}
+function whenText(i){
+  var t=unlockTime(i);
+  var label=new Date(t).toLocaleString('en-US',{timeZone:'Asia/Manila',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).replace(',',' at');
+  var ms=Math.max(0,t-Date.now()),h=Math.floor(ms/3600000),m=Math.floor(ms%3600000/60000);
+  var left=h>=24?Math.floor(h/24)+'d '+(h%24)+'h':h+'h '+m+'m';
+  return 'Opens '+label+' (PH time) \u2022 in '+left;
+}
+function showToast(t){
+  toast.textContent=t;toast.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.classList.remove('show');},3500);
+}
+
+
+function refresh(){
+  balls.forEach(function(b,i){
+    var open=isOpen(i);
+    b.classList.toggle('locked',!open);
+    b.classList.toggle('has',open&&!!(LETTERS[i]||letters[i]));
+    b.setAttribute('aria-label',open?'Open letter for Dec '+(START_DAY+i):'Locked until Dec '+(START_DAY+i)+' at 2 PM');
+  });
+}
+
+spots.forEach(function(s,i){
+  var b=tree.querySelector('.ball[data-i="'+i+'"]');var isNew=!b;if(isNew)b=document.createElement('button');
+  b.className='ball';b.style.left=s[0]+'%';b.style.top=s[1]+'%';
+  b.style.background='radial-gradient(circle at 30% 30%,#fff8,'+colors[i]+' 50%)';
+  b.style.animationDelay=(i*.3)+'s';
+  b.setAttribute('data-day',START_DAY+i);
+  b.addEventListener('click',function(){
+    if(!isOpen(i)){showToast(whenText(i));return;}
+    openLetter(i,b);
+  });
+  balls.push(b);if(isNew)tree.appendChild(b);
+});
+refresh();
+setInterval(refresh,30000);
+
+function openLetter(i,b){
+  current=i;currentBall=b;
+  var preset=LETTERS[i];
+  if(preset){txt.value=preset;txt.readOnly=true;saveBtn.style.display='none';clearBtn.style.display='none';}
+  else{txt.value=letters[i]||'';txt.readOnly=false;saveBtn.style.display='';clearBtn.style.display='';}
+  lbl.textContent='December '+(START_DAY+i);msg.textContent='';
+  modal.classList.remove('open');void modal.offsetWidth;modal.classList.add('open');
+  document.documentElement.classList.add('modal-open');fit();if(!txt.readOnly)txt.focus();else document.getElementById('close').focus();
+}
+function fit(){if(txt.readOnly){txt.style.height='auto';txt.style.height=(txt.scrollHeight+4)+'px';}else{txt.style.height='200px';}}
+function closeLetter(){modal.classList.remove('open');document.documentElement.classList.remove('modal-open');if(currentBall)currentBall.focus();}
+window.addEventListener('resize',function(){if(modal.classList.contains('open'))fit();});
+
+
+function save(){
+  if(current===null||txt.readOnly)return;
+  var v=txt.value;
+  if(v.trim()){letters[current]=v;}else{delete letters[current];}
+  refresh();
+  msg.textContent=persist()?'Saved automatically \u2665':'Saved for this visit only';
+}
+txt.addEventListener('input',save);
+saveBtn.addEventListener('click',function(){save();closeLetter();});
+clearBtn.addEventListener('click',function(){txt.value='';save();msg.textContent='Letter cleared';});
+document.getElementById('close').addEventListener('click',function(){save();closeLetter();});
+modal.addEventListener('click',function(e){if(e.target===modal){save();closeLetter();}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){save();closeLetter();}});
+})();
+</script>
+<script>
+
+(function(){
+var box=document.getElementById('fall');if(!box)return;
+var COUNT=window.innerWidth<600?16:30;
+var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+for(var i=0;i<COUNT;i++){
+  var size=22+Math.random()*34;
+  var f=document.createElement('span');f.className='flake';
+  f.style.left=(Math.random()*100)+'%';
+  f.style.width=f.style.height=size+'px';
+  f.style.opacity=(.3+Math.random()*.4).toFixed(2);
+  var dur=18+Math.random()*16;
+  f.style.animationDuration=dur+'s';
+  f.style.animationDelay=(-Math.random()*dur)+'s';
+  if(reduce){f.style.top=(Math.random()*90)+'%';}
+  f.innerHTML='<svg viewBox="0 0 100 100" style="animation-duration:'+(4+Math.random()*4).toFixed(1)+'s;animation-delay:'+(-Math.random()*6).toFixed(1)+'s"><use href="#lily"/></svg>';
+  box.appendChild(f);
+}
+})();
+</script>
+</body>
+</html>
