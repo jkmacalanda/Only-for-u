@@ -59,7 +59,7 @@ header,main{position:relative;z-index:1}
 #toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);opacity:0;background:#f4e3f7;color:#3b1d5a;padding:10px 18px;border-radius:20px;z-index:6;transition:opacity .3s,transform .3s;max-width:90vw;pointer-events:none;font-size:.95rem;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
-
+/* ---- phone / tablet compatibility ---- */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{background:#2a1050;min-height:100vh;min-height:100dvh;-webkit-tap-highlight-color:transparent;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
 body::before{content:"";position:fixed;top:0;right:0;bottom:0;left:0;z-index:-1;background:radial-gradient(ellipse at top,var(--bg2),var(--bg1) 70%)}
@@ -159,6 +159,8 @@ var YEAR=2026;        /* year of the countdown */
 var START_DAY=21;     /* first day, December 21 */
 /* Every letter opens at 2:00 PM Philippine time (UTC+8) on its day. Dec 21 to Dec 31 = 11 days = 11 balls. */
 
+/* Write your letters here, one for each day, in order (Dec 21 first, Dec 31 last).
+   If a letter is filled in, she can only read it. If it is left empty, the box stays editable. */
 var LETTERS=[
 `hi bun!! hahahaha. i know you might be wondering why i suddenly started calling you that, so i thought it would be cute to finally tell you where it came from. around two months ago, i caught myself looking at you, and you know how much i love playing games, right? well, there was this one time when i was playing a game and came across this little white bunny. i don't know how to explain it, but the moment i saw it, you immediately came to mind. there's just something about that little bunny that reminded me of you. it was so adorable, so soft-looking, and so cute that i couldn't help but associate it with you. and i know this might sound a little silly or crazy, but i genuinely thought, "wait, this actually looks like her." hehehe.
 
@@ -230,7 +232,7 @@ function showToast(t){
   clearTimeout(toastTimer);toastTimer=setTimeout(function(){toast.classList.remove('show');},3500);
 }
 
-
+/* A ball stays unlocked forever once its time has passed */
 function refresh(){
   balls.forEach(function(b,i){
     var open=isOpen(i);
@@ -268,7 +270,7 @@ function fit(){if(txt.readOnly){txt.style.height='auto';txt.style.height=(txt.sc
 function closeLetter(){modal.classList.remove('open');document.documentElement.classList.remove('modal-open');if(currentBall)currentBall.focus();}
 window.addEventListener('resize',function(){if(modal.classList.contains('open'))fit();});
 
-
+/* AUTOSAVE: saves every time you type (only for letters without a preset) */
 function save(){
   if(current===null||txt.readOnly)return;
   var v=txt.value;
